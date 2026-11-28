@@ -70,7 +70,6 @@ jobs:
           exit 1
       - name: Notify Telegram
         if: always()
-        continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -81,7 +80,11 @@ jobs:
             echo 'Telegram secrets are not configured; skipping notification.'
             exit 0
           fi
-          curl --fail --silent --show-error --max-time 15 \
+          response=$(curl --silent --show-error --max-time 15 \
             --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" \
             --data-urlencode "text=Portfolio deployment: $JOB_STATUS. $RUN_URL" \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" >/dev/null
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage")
+          if [ "$(printf '%s' "$response" | jq -r '.ok')" != true ]; then
+            printf '%s' "$response" | jq -r '.description // "Telegram API error"' >&2
+            exit 1
+          fi
