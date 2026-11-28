@@ -2,9 +2,11 @@ import { projectRecords } from './projects.js';
 import { siteConstantsTable } from './siteSettings.js';
 
 const STORAGE_KEY = 'personal-site-admin-data';
+const CONTENT_VERSION = 2;
 
 export function createDefaultAdminData() {
   return {
+    version: CONTENT_VERSION,
     constants: structuredClone(siteConstantsTable),
     projects: structuredClone(projectRecords),
   };
@@ -46,9 +48,18 @@ export function loadAdminData() {
 
     const parsed = JSON.parse(stored);
 
+    const projects = Array.isArray(parsed.projects) ? parsed.projects : structuredClone(projectRecords);
+    const mergedProjects = parsed.version === CONTENT_VERSION
+      ? projects
+      : [
+          ...structuredClone(projectRecords),
+          ...projects.filter(project => !projectRecords.some(defaultProject => defaultProject.slug === project.slug)),
+        ];
+
     return {
+      version: CONTENT_VERSION,
       constants: Array.isArray(parsed.constants) ? parsed.constants : structuredClone(siteConstantsTable),
-      projects: Array.isArray(parsed.projects) ? parsed.projects : structuredClone(projectRecords),
+      projects: mergedProjects,
     };
   } catch (e) {
     return createDefaultAdminData();

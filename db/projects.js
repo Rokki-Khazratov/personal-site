@@ -1,5 +1,8 @@
 const CASE_STUDIES = 'https://github.com/Rokki-Khazratov/portfolio-case-studies/tree/main';
 const RAW = 'https://raw.githubusercontent.com/Rokki-Khazratov/portfolio-case-studies/main';
+const story = (title, ...paragraphs) => ({ type: 'text', title, paragraphs });
+const screenshot = (slug, file, alt) => ({ type: 'gallery', items: [{ src: `${RAW}/${slug}/${file}`, alt }] });
+const caseUrl = slug => `${CASE_STUDIES}/${slug}`;
 
 export const projectRecords = [
   {
@@ -15,30 +18,14 @@ export const projectRecords = [
       'Background artifact processing with a clear optional grounded-AI boundary',
     ],
     contentBlocks: [
-      {
-        type: 'text',
-        paragraphs: [
-          'ExamTwin is designed around the full preparation loop: configure a subject, create an exam, take a focused run, and use the result to guide the next study session.',
-          'The public case study documents the product flow and the architecture behind it: a Next.js workspace, a FastAPI domain API, PostgreSQL with pgvector, Redis-backed jobs, Dramatiq workers, private artifact storage, and an optional grounded-AI integration.',
-        ],
-      },
-      {
-        type: 'gallery',
-        items: [
-          {
-            src: `${RAW}/examtwin/assets/dashboard.jpg`,
-            alt: 'ExamTwin preparation dashboard',
-          },
-          {
-            src: `${RAW}/examtwin/assets/exam-creation.jpg`,
-            alt: 'ExamTwin exam creation flow',
-          },
-          {
-            src: `${RAW}/examtwin/assets/analytics.jpg`,
-            alt: 'ExamTwin analytics view',
-          },
-        ],
-      },
+      story('The challenge', 'A useful mock exam must resemble the real exam and show what to study next. The problem was keeping the blueprint, source material, timed answers, and later review connected, rather than treating question generation as the entire product.'),
+      screenshot('examtwin', 'assets/home-demo.jpg', 'ExamTwin home and practice recommendation with fictional data'),
+      story('What I built', 'A subject owns its materials and exam configuration. Students review the blueprint, sit a timed mock, then return to saved answers, evaluations, and a suggested next step. Generated feedback remains study guidance, not an official grade.'),
+      screenshot('examtwin', 'assets/exam-setup-demo.jpg', 'Five-step exam setup in the browser demo'),
+      screenshot('examtwin', 'assets/analytics-demo.jpg', 'Attempt history and skill analytics in the browser demo'),
+      story('System design', 'Next.js keeps the session in an HTTP-only cookie and proxies to FastAPI. PostgreSQL stores subjects, exams, attempts, and answers. Redis and Dramatiq handle uploaded materials; the source also includes pgvector retrieval, object storage, and optional Vertex AI. The durable attempt lifecycle stays separate from slower document and AI work.'),
+      screenshot('examtwin', 'system-design-preview.svg', 'ExamTwin application, API, storage, and worker architecture'),
+      story('Evidence', 'Screenshots come from a browser-only demo with fictional exam data. That run does not verify the deployed backend or external AI providers.'),
     ],
     url: `${CASE_STUDIES}/examtwin`,
   },
@@ -55,13 +42,16 @@ export const projectRecords = [
       'Clear separation of UI, workflow API, business records, background jobs, and integrations',
     ],
     contentBlocks: [
-      {
-        type: 'text',
-        paragraphs: [
-          'Tender ERP makes tender work legible across the people who have to move it forward: managers, heads, finance, logistics, and administrators.',
-          'The system design focuses on role-aware workflow actions, structured deal data, audit events, deadline-oriented background work, notification boundaries, and reporting. The public case study deliberately contains no customer, deal, financial, or document data.',
-        ],
-      },
+      story('The challenge', 'The team tracked public procurement opportunities across spreadsheets and Telegram. A lot, its deadline, companies, documents, and payment state needed one reliable deal record, while auction stage and internal progress remained distinct.'),
+      screenshot('tender-erp', 'assets/deadline-queue.jpg', 'Auction deadline queue with fictional data'),
+      story('Workflow', 'Managers link the lot, marketplace, client, broker, and participating companies. The bidder may differ from the winner. Role rules govern transitions and cancellations, while activity history shows who changed a deal. Background tasks inspect deadlines and can send configured reminders.'),
+      screenshot('tender-erp', 'assets/active-auction.jpg', 'Active auction deal and payment status'),
+      screenshot('tender-erp', 'assets/activity.png', 'Change activity for a deal'),
+      screenshot('tender-erp', 'assets/statistics.png', 'Tender reporting view'),
+      story('System design', 'React and TypeScript form the workspace. Django REST owns JWT sessions, Manager, Head, and Admin permissions, deal transitions, finance records, documents, and audit events. Deployment config uses PostgreSQL, Celery, and Redis. Separate status fields prevent one label from obscuring the real state.'),
+      screenshot('tender-erp', 'system-design-preview.svg', 'Tender ERP system architecture'),
+      screenshot('tender-erp', 'deal-workflow-preview.svg', 'Tender deadlines and deal lifecycle'),
+      story('Evidence', 'The isolated demo uses SQLite and fictional deal data, without live Telegram credentials. The ERP tracks payment information; it does not charge clients or place bids.'),
     ],
     url: `${CASE_STUDIES}/tender-erp`,
   },
@@ -78,28 +68,110 @@ export const projectRecords = [
       'Forecast boundary made explicit instead of presenting predictions as certainty',
     ],
     contentBlocks: [
-      {
-        type: 'text',
-        paragraphs: [
-          'MenuMargin AI is a prototype for translating uncertain ingredient costs into practical decisions for restaurant operators.',
-          'Its decision loop combines a Next.js dashboard, a FastAPI decision service, a Sybilion forecast boundary, and Eurostat/HICP context. The visual story is intentionally labelled as prototype/demo data rather than a production financial system.',
-        ],
-      },
-      {
-        type: 'gallery',
-        items: [
-          {
-            src: `${RAW}/menumargin-ai/assets/forecast-dashboard.png`,
-            alt: 'MenuMargin AI forecast and margin dashboard',
-          },
-          {
-            src: `${RAW}/menumargin-ai/assets/backtest-demo.png`,
-            alt: 'MenuMargin AI backtest demonstration',
-          },
-        ],
-      },
+      story('The challenge', 'An ingredient price forecast is not yet a restaurant decision. I translated uncertain costs through recipe quantities into dish margins, then let an operator test a price or sourcing scenario before acting.'),
+      screenshot('menumargin-ai', 'assets/overview-demo.jpg', 'Forecast overview with demo data'),
+      story('From forecast to action', 'The cost engine combines ingredient series with recipes and compares projected cost with menu price and target margin. The dashboard flags dishes at risk and shows which ingredients drive the change. Scenario controls vary price, lead time, and demand assumptions.'),
+      screenshot('menumargin-ai', 'assets/dishes-demo.jpg', 'Dish margins and recipe breakdown'),
+      screenshot('menumargin-ai', 'assets/ingredients-demo.jpg', 'Ingredient prices and forecast status'),
+      story('System design', 'Next.js calls a FastAPI service. pandas and NumPy process ingredient series; Eurostat adds external context and a Sybilion adapter defines the forecast boundary. Packaged forecasts keep the demo usable when the external API is unavailable.'),
+      screenshot('menumargin-ai', 'system-design-preview.svg', 'Forecast and scenario architecture'),
+      screenshot('menumargin-ai', 'assets/backtest-demo.png', 'Backtest demonstration'),
+      story('Evidence', 'The local API returned analysis for a four-dish sample menu using cached forecasts. Sample results do not establish real-world forecast accuracy.'),
     ],
     url: `${CASE_STUDIES}/menumargin-ai`,
+  },
+  {
+    slug: 'geoagro', title: 'GeoAgro', tag: 'Geospatial · GovTech · Backend', year: '2024–26',
+    desc: 'A national orchard inventory connecting field boundaries, multi-level approval, and regional reporting.',
+    stack: ['Django REST', 'PostgreSQL', 'React', 'Flutter', 'Leaflet', 'Celery'],
+    highlights: ['44,165 plantation records in a restored snapshot', 'District, region, and republic approval flow', 'Map, history, and reporting APIs'],
+    contentBlocks: [
+      story('The challenge', 'A spreadsheet row could say an orchard existed, but could not clearly show its boundary, crops, or who approved a correction. I joined as a backend engineer and later led engineering work, focusing on the API, data model, permissions, and reporting.'),
+      screenshot('geoagro', 'assets/dashboard-focused.jpg', 'GeoAgro national dashboard with identifying data obscured'),
+      story('Field data and maps', 'District staff record contours and crops in the Flutter app. Reviewers move from region to district to plantation in React. Crops and varieties are stored separately from the contour so one garden can contain several plantings and still be reported accurately.'),
+      screenshot('geoagro', 'assets/district-map-focused.jpg', 'District satellite map with orchard boundaries'),
+      screenshot('geoagro', 'assets/plantation-detail-redacted.jpg', 'Plantation detail with identifying fields redacted'),
+      story('Review without losing history', 'New records move from district staff to regional review and republic approval. Editing an approved record starts review again, with the previous version retained for rejection. Reports use approved data and deduplicate farmer identifiers across plots.'),
+      screenshot('geoagro', 'assets/moderation-focused.jpg', 'GeoAgro moderation queue'),
+      screenshot('geoagro', 'assets/region-statistics-focused.jpg', 'Regional statistics and export'),
+      story('System design', 'React and Flutter share a Django REST API backed by PostgreSQL. Ordered latitude and longitude points represent contours, Python handles geometry, and Leaflet draws the map. Permission scope and moderation stay in the API so both clients follow the same rules.'),
+      screenshot('geoagro', 'system-architecture-preview.svg', 'GeoAgro application and storage architecture'),
+      screenshot('geoagro', 'moderation-workflow-preview.svg', 'GeoAgro moderation and rejection flow'),
+      story('Evidence', 'The restored snapshot contains 44,165 plantations and 38,378 farmer or organisation records. These are database counts; dashboard totals depend on filters. Public screenshots obscure identifying fields.'),
+    ], url: caseUrl('geoagro'),
+  },
+  {
+    slug: 'offerfly', title: 'OfferFly', tag: 'Voice AI · Hiring · Founder', year: '2026',
+    desc: 'A voice interview platform with recruiter workflows, candidate sessions, and evidence-linked reports.',
+    stack: ['Next.js', 'PostgreSQL', 'Prisma', 'LiveKit', 'Deepgram', 'Vertex AI', 'ElevenLabs'],
+    highlights: ['Recruiter and candidate applications', 'Single-use invitation and consent flow', 'Transcript-backed assessment with a human decision'],
+    contentBlocks: [
+      story('The challenge', 'Recruiters need a consistent first interview while the final hiring decision stays with a person. As founder and CTO, I worked across the recruiter app, candidate app, interview runtime, and deployment. The case review recorded two B2B pilot clients.'),
+      screenshot('offerfly', 'assets/landing-local.jpg', 'OfferFly B2B landing page'),
+      story('A stable interview plan', 'Recruiters define competencies, weights, and required questions. The system snapshots that configuration before each interview, so a later role edit cannot rewrite an earlier assessment. Candidate intake supports forms, imports, and signed email webhooks with retry deduplication.'),
+      screenshot('offerfly', 'assets/recruiter-dashboard.jpg', 'Recruiter dashboard with fictional candidates'),
+      screenshot('offerfly', 'assets/role-candidate-pipeline.jpg', 'Candidates grouped by stage'),
+      story('From call to report', 'Candidates use an expiring single-use invitation and give consent. The voice runtime tracks question coverage and time. After the call, the server checks cited quotes against the final transcript and computes rubric-weighted results for recruiter review.'),
+      screenshot('offerfly', 'assets/candidate-invitation.jpg', 'Candidate invitation before joining'),
+      screenshot('offerfly', 'assets/candidate-report.jpg', 'Competency report with transcript evidence'),
+      story('System design', 'Two Next.js apps share a core API that owns membership, access, and session state in PostgreSQL. A Python worker runs voice interaction without direct database access. LiveKit carries audio, Deepgram transcribes, Vertex AI supports conversation and assessment, and ElevenLabs produces speech. Finalization locks and retries protect against repeated callbacks.'),
+      screenshot('offerfly', 'platform-landscape-preview.svg', 'OfferFly applications and shared API'),
+      screenshot('offerfly', 'interview-runtime-preview.svg', 'Interview media and report flow'),
+      story('Evidence', 'Recruiter screens use a fictional organisation and demo counts. Provider calls outside the local walkthrough are listed in the source case study.'),
+    ], url: caseUrl('offerfly'),
+  },
+  {
+    slug: 'school-crm', title: 'School CRM', tag: 'Operations · Finance · Full-stack', year: '2026',
+    desc: 'A private school CRM for tuition ledgers, corrections, overdue balances, and owner reporting.',
+    stack: ['Next.js', 'PostgreSQL', 'Drizzle', 'Telegram', 'XLSX'],
+    highlights: ['Monthly ledger and payment allocation', 'Owner-approved corrections with audit history', 'Transactional outbox for Telegram delivery'],
+    contentBlocks: [
+      story('The challenge', 'A received payment can cover several monthly charges or leave a credit. A paid/unpaid flag would hide the real balance. I built a ledger that keeps charges, allocations, and corrections visible to managers and the owner.'),
+      screenshot('school-crm', 'assets/dashboard-current.jpg', 'School CRM dashboard with synthetic student data'),
+      story('Payment integrity', 'Managers split a payment across charges and keep any remainder as credit. The service locks the student row, validates allocations again, then commits payment, allocations, and outbox event together. A unique request key protects against duplicate submits.'),
+      screenshot('school-crm', 'assets/student-ledger.png', 'Monthly student ledger'),
+      screenshot('school-crm', 'assets/payment-entry.png', 'Payment allocation form'),
+      story('Controlled corrections', 'Managers submit a reason and proposed change. The owner compares previous and proposed values before approval; the decision is audited. Telegram delivery follows the transaction and retries independently.'),
+      screenshot('school-crm', 'assets/correction-review.png', 'Owner correction review'),
+      screenshot('school-crm', 'assets/statistics.png', 'Tuition reporting and payment methods'),
+      story('System design', 'Next.js hosts the interface and server actions. Services enforce Owner and Manager permissions through Drizzle and PostgreSQL. Whole UZS amounts use bigint fields. Effective-dated tariffs and the Asia/Tashkent calendar define billing periods; XLSX import offers a dry run.'),
+      screenshot('school-crm', 'system-design-preview.svg', 'School CRM application and scheduled work'),
+      screenshot('school-crm', 'payment-workflow-preview.svg', 'Payment, outbox, and correction flow'),
+      story('Evidence', 'A September 2026 project report listed 150 students, four staff accounts, and more than 600 accounting entries. Screenshots use synthetic records. The CRM records received money; it does not charge cards.'),
+    ], url: caseUrl('school-crm'),
+  },
+  {
+    slug: 'sofmetal-erp', title: 'Sofmetal ERP', tag: 'ERP · Supply chain · Backend', year: '2025',
+    desc: 'A metal distributor deal workflow spanning sales, warehouse, procurement, logistics, and finance.',
+    stack: ['Django REST', 'React', 'PostgreSQL', 'Celery', 'Redis'],
+    highlights: ['One deal reference across departments', 'Role-based approval and fulfilment gates', 'Separate inventory batches, expenses, and audit records'],
+    contentBlocks: [
+      story('The challenge', 'One order could combine stocked steel, supplier-sourced material, cutting, and delivery. Separate chats and spreadsheets hid the whole handoff. I designed the Django deal approval flow and connected it to department-specific React screens.'),
+      screenshot('sofmetal-erp', 'assets/deals.jpg', 'Sofmetal deal register by stage'),
+      story('A deal through handoffs', 'Sales records agreed terms and line prices. Warehouse clears stocked items while procurement sources the rest. Logistics confirms delivery separately; finance checks invoice, payment, and closure. The deal waits until every required team confirms.'),
+      screenshot('sofmetal-erp', 'assets/deal-handoff.jpg', 'Deal commercial terms and lines'),
+      screenshot('sofmetal-erp', 'assets/deal-fulfilment.jpg', 'Logistics and fulfilment controls'),
+      screenshot('sofmetal-erp', 'assets/finance-queue.jpg', 'Finance review and closure queues'),
+      story('System design', 'React presents role-specific queues; Django REST applies permissions and transition rules. Product batches retain purchase price and remaining quantity. Documents, comments, logs, and confirmation history have separate records. Quantity units, price units, tax, exchange rate, and delivery costs stay distinct from the agreed sale price.'),
+      screenshot('sofmetal-erp', 'assets/architecture.svg', 'Sofmetal department workspaces and deal rules'),
+      story('Evidence', 'A local API walkthrough exercised a mixed stock, procurement, and logistics deal through closure. Screenshots use fictional records. External notifications and production configuration were outside that check.'),
+    ], url: caseUrl('sofmetal-erp'),
+  },
+  {
+    slug: 'uzmm', title: 'UZMM', tag: 'Commerce · Manufacturing · Full-stack', year: '2026',
+    desc: 'A bilingual catalogue and order-request flow for metal furniture and storage equipment.',
+    stack: ['Next.js', 'Spring Boot', 'PostgreSQL', 'Flyway', 'Telegram', 'Caddy'],
+    highlights: ['Russian and Uzbek Cyrillic catalogue', 'Browser cart and request workflow', 'Transactional order lines with captured prices'],
+    contentBlocks: [
+      story('The challenge', 'Industrial buyers need dimensions, specifications, and price together before contacting a manager. The catalogue supports both standard product requests and custom-size quotes without implying that it takes payment.'),
+      screenshot('uzmm', 'assets/home.jpg', 'UZMM production homepage'),
+      story('Customer flow', 'Next.js lets customers browse categories, compare products, and keep a cart in the browser. They adjust quantities and send a request; a manager confirms configuration, price, and lead time. A separate quote form captures custom requirements.'),
+      screenshot('uzmm', 'assets/catalog.jpg', 'UZMM production catalogue'),
+      screenshot('uzmm', 'assets/product.jpg', 'UZMM product specifications'),
+      screenshot('uzmm', 'assets/cart.jpg', 'UZMM cart and order request'),
+      story('System design', 'Next.js serves the public site and admin. Spring Boot owns catalogue and order records in PostgreSQL with Flyway migrations. It saves an order and lines in one transaction and captures catalogue price on each line at submission. The repository also contains a Telegram bot and Compose deployment.'),
+      story('Evidence', 'Public pages and cart were checked in November 2026. A local fixture import had 54 products in 14 categories; that is not a live catalogue count. Production admin and real request delivery were outside the walkthrough.'),
+    ], url: caseUrl('uzmm'),
   },
 ];
 

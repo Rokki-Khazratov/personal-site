@@ -276,6 +276,11 @@ export default function AdminPanel({ data, onSave }) {
                     </div>
 
                     {block.type === 'text' && (
+                      <>
+                      <label className="admin-field">
+                        <span>Heading</span>
+                        <input value={block.title || ''} onChange={event => updateBlock(index, { title: event.target.value })} />
+                      </label>
                       <label className="admin-field">
                         <span>Paragraphs</span>
                         <small>One paragraph per line</small>
@@ -284,6 +289,7 @@ export default function AdminPanel({ data, onSave }) {
                           onChange={event => updateBlock(index, { paragraphs: linesToArray(event.target.value) })}
                         />
                       </label>
+                      </>
                     )}
 
                     {block.type === 'gallery' && (

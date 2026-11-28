@@ -34,6 +34,23 @@ The local editor does not publish changes to a shared backend. The current data 
 
 React · Vite · browser localStorage
 
+## Production deployment
+
+Pushing `main` runs `.github/workflows/deploy.yml`: it builds the site, uploads `dist/` to the directory currently served by Nginx at `khazratov.com`, checks the homepage, and sends a Telegram status message. A manual run is also available in GitHub Actions.
+
+Configure these repository Actions secrets before the first run:
+
+| Secret | Value |
+| --- | --- |
+| `DEPLOY_HOST` | Production VPS hostname or IP |
+| `DEPLOY_USER` | SSH user with write access to `/opt/khazratov-personal/releases/first/` |
+| `DEPLOY_SSH_KEY` | Private key for that SSH user |
+| `DEPLOY_KNOWN_HOSTS` | Verified SSH host key line for the VPS |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot token for notifications |
+| `TELEGRAM_CHAT_ID` | Destination chat ID |
+
+Keep the SSH key and Telegram token in GitHub Actions secrets, never in the repository. The upload directory matches the Nginx `root` shown in the deployment handoff; update the workflow if that server configuration changes. Case images and diagrams currently load from the public `portfolio-case-studies` repository at `raw.githubusercontent.com`.
+
 | File | Content |
 | --- | --- |
 | `db/siteSettings.js` | Profile fields and contact links |

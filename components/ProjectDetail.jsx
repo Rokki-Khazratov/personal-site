@@ -35,6 +35,7 @@ export default function ProjectDetail({ project }) {
           if (block.type === 'text') {
             return (
               <div className="project-story" key={`${block.type}-${index}`}>
+                {block.title && <h2>{block.title}</h2>}
                 {block.paragraphs.map(paragraph => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
@@ -46,7 +47,12 @@ export default function ProjectDetail({ project }) {
             return (
               <div className="project-media-grid" key={`${block.type}-${index}`}>
                 {block.items.map(item => (
-                  <img key={item.src} src={item.src} alt={item.alt} loading="lazy" />
+                  <figure key={item.src}>
+                    <a href={item.src} target="_blank" rel="noreferrer" aria-label={`Open full-size image: ${item.alt}`}>
+                      <img src={item.src} alt={item.alt} loading="lazy" />
+                    </a>
+                    <figcaption>{item.alt}</figcaption>
+                  </figure>
                 ))}
               </div>
             );
