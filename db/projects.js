@@ -1,5 +1,5 @@
 const CASE_STUDIES = 'https://github.com/Rokki-Khazratov/portfolio-case-studies/tree/main';
-const RAW = 'https://raw.githubusercontent.com/Rokki-Khazratov/portfolio-case-studies/main';
+const RAW = '/case-assets';
 const story = (title, ...paragraphs) => ({ type: 'text', title, paragraphs });
 const screenshot = (slug, file, alt) => ({ type: 'gallery', items: [{ src: `${RAW}/${slug}/${file}`, alt }] });
 const caseUrl = slug => `${CASE_STUDIES}/${slug}`;

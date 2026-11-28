@@ -49,7 +49,7 @@ Configure these repository Actions secrets before the first run:
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token for notifications |
 | `TELEGRAM_CHAT_ID` | Destination chat ID |
 
-Keep the SSH key and Telegram token in GitHub Actions secrets, never in the repository. The upload directory matches the Nginx `root` shown in the deployment handoff; update the workflow if that server configuration changes. Case images and diagrams currently load from the public `portfolio-case-studies` repository at `raw.githubusercontent.com`.
+Keep the SSH key and Telegram token in GitHub Actions secrets, never in the repository. The upload directory matches the Nginx `root` shown in the deployment handoff; update the workflow if that server configuration changes. Case images and diagrams are copied into `public/case-assets/` from the public `portfolio-case-studies` repository, so they ship with the site.
 
 | File | Content |
 | --- | --- |
